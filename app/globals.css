@@ -1,0 +1,260 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  main {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-top: env(safe-area-inset-top);
+  }
+  button {
+    min-height: 44px;
+    min-width: 44px;
+    touch-action: manipulation;
+  }
+  button,
+  input {
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+  :focus-visible {
+    outline: 2px solid theme(colors.brand-hover);
+    outline-offset: 2px;
+  }
+  code,
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+  code {
+    @apply font-mono text-mono-meta;
+  }
+  strong {
+    @apply font-semibold;
+  }
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+@layer components {
+  .panel,
+  .chip {
+    @apply rounded-card border border-border-default bg-bg-surface;
+    box-shadow: 0 2px 8px rgb(17 42 36 / 7%);
+  }
+  .icon {
+    @apply grid size-12 shrink-0 place-items-center text-brand-primary;
+  }
+  .primary {
+    @apply flex min-h-14 items-center justify-center gap-md rounded-card bg-brand-primary px-xl text-h2 text-bg-surface;
+  }
+  .primary:hover {
+    @apply bg-brand-hover;
+  }
+  header {
+    @apply relative z-20 flex flex-wrap items-center justify-between gap-sm border-b border-border-default bg-bg-surface px-lg py-md;
+  }
+  .city {
+    @apply flex items-center gap-xs text-body-medium text-ink-secondary;
+  }
+  .language {
+    @apply flex rounded-button bg-bg-subtle p-1;
+  }
+  .language button {
+    @apply rounded-badge px-sm text-caption font-semibold text-ink-secondary;
+  }
+  .language button[aria-pressed='true'] {
+    @apply bg-bg-surface text-brand-primary;
+  }
+  .search {
+    @apply relative order-last flex w-full items-center gap-md rounded-button border border-border-default bg-bg-canvas;
+  }
+  .search:focus-within {
+    @apply border-brand-hover bg-bg-surface;
+  }
+  .search input {
+    @apply h-12 min-w-0 flex-1 bg-transparent pr-sm text-[16px] outline-none placeholder:text-ink-muted;
+  }
+  .results {
+    @apply absolute inset-x-0 top-full mt-sm max-h-[48dvh] overflow-y-auto p-xs;
+  }
+  .row {
+    @apply flex w-full items-center gap-md rounded-button p-md text-left;
+  }
+  .map-area {
+    @apply relative min-h-0 flex-1 overflow-hidden;
+  }
+  .filters {
+    @apply absolute inset-x-0 top-md flex gap-sm overflow-x-auto px-lg py-xs;
+    scrollbar-width: none;
+    pointer-events: none;
+  }
+  .chip {
+    @apply pointer-events-auto flex shrink-0 items-center justify-center gap-sm rounded-full px-lg text-body-medium text-brand-primary;
+  }
+  .chip[aria-pressed='true'] {
+    @apply border-brand-primary bg-brand-primary text-bg-surface;
+  }
+  .notice {
+    @apply absolute left-1/2 top-[76px] flex min-h-11 w-max max-w-[92%] -translate-x-1/2 items-center gap-sm px-md py-xs text-center text-body;
+  }
+  .key {
+    @apply absolute bottom-8 left-xl hidden w-[258px] px-5 pt-5 md:block;
+  }
+  .legend li {
+    @apply flex items-center gap-md;
+  }
+  .dot {
+    @apply mx-[2px] block size-3 shrink-0 rounded-full;
+  }
+  .view-list {
+    @apply mt-lg flex min-h-14 w-full items-center gap-sm border-t border-border-default text-body-medium text-brand-primary;
+  }
+  .view-list code {
+    @apply rounded-badge bg-bg-subtle px-sm py-xs;
+  }
+  .controls {
+    @apply absolute right-lg top-1/2 grid -translate-y-1/2 gap-md md:right-xl;
+  }
+  .controls .panel {
+    overflow: hidden;
+  }
+  .controls .icon:focus-visible {
+    outline-offset: -4px;
+  }
+  .actions {
+    @apply absolute inset-x-0 flex items-center justify-center gap-sm px-md;
+    bottom: calc(32px + env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  .actions button {
+    pointer-events: auto;
+  }
+  .actions .primary {
+    @apply min-w-0 max-w-[295px] flex-1 px-sm py-sm md:flex-none md:px-8;
+    box-shadow: 0 4px 12px rgb(17 42 36 / 14%);
+  }
+  dialog {
+    @apply m-auto mb-0 w-full max-w-[450px] rounded-t-sheet bg-bg-surface text-ink-primary md:mb-auto md:rounded-sheet;
+    max-height: 90dvh;
+  }
+  dialog::backdrop {
+    background: rgb(17 42 36 / 28%);
+  }
+  .sheet {
+    padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+  .maplibregl-map {
+    @apply font-sans;
+  }
+  .maplibregl-ctrl-attrib.maplibregl-compact {
+    @apply m-0 bg-bg-surface text-ink-secondary;
+  }
+  .maplibregl-ctrl-attrib-button::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 auto;
+    width: 44px;
+    height: 44px;
+  }
+  @media (hover: hover) {
+    .row:hover,
+    .icon:hover,
+    .chip[aria-pressed='false']:hover {
+      @apply bg-bg-subtle;
+    }
+    .city:hover,
+    .view-list:hover {
+      text-decoration: underline;
+    }
+  }
+  @media (min-width: 768px) {
+    header {
+      @apply flex-nowrap gap-xl px-8 py-lg;
+    }
+    .search {
+      order: 0;
+      width: min(43vw, 530px);
+    }
+    .search input {
+      @apply text-body;
+    }
+    .filters {
+      @apply top-5 justify-center;
+    }
+  }
+  @media (min-width: 768px) and (max-width: 899px) {
+    .actions {
+      margin-left: 210px;
+    }
+  }
+  @media (max-width: 767px) {
+    .actions {
+      bottom: calc(46px + env(safe-area-inset-bottom));
+    }
+    .filters {
+      @apply justify-center px-sm;
+    }
+    .chip {
+      @apply gap-xs px-sm text-[13px];
+    }
+    .language {
+      padding: 2px;
+    }
+    .language button {
+      padding: 4px;
+    }
+    .key {
+      display: none;
+    }
+  }
+  @media (max-width: 479px) {
+    /* Each selected category toggles off, so the reset chip is redundant here. */
+    .filters .chip:first-child {
+      display: none;
+    }
+    .filters {
+      @apply gap-xs;
+    }
+  }
+  @media (max-width: 379px) {
+    .actions {
+      bottom: calc(64px + env(safe-area-inset-bottom));
+    }
+    .filters .chip svg {
+      display: none;
+    }
+    .city {
+      display: none;
+    }
+    .actions .primary {
+      @apply gap-sm text-body-medium;
+    }
+    .search input {
+      font-size: 14px;
+    }
+  }
+  @media (max-height: 620px) {
+    .controls {
+      top: 46%;
+    }
+    .controls > div {
+      display: none;
+    }
+    .key .legend,
+    .key h2 {
+      display: none;
+    }
+    .key {
+      padding-top: 0;
+    }
+    .view-list {
+      margin: 0;
+      border: 0;
+    }
+  }
+}

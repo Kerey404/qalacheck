@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#112A24" />
+    <title>QalaCheck · Нет сети / Желі жоқ</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        background: #f7f5f0;
+        color: #112a24;
+        font:
+          14px/20px Inter,
+          Manrope,
+          system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(100% - 32px, 400px);
+        padding: 24px 0;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 600;
+        font-size: 20px;
+        margin-bottom: 24px;
+      }
+      article {
+        padding: 24px;
+        border: 1px solid #e5e2dc;
+        border-radius: 20px;
+        background: #fff;
+      }
+      h1,
+      h2 {
+        font-size: 20px;
+        line-height: 26px;
+        margin: 0 0 8px;
+        font-weight: 600;
+      }
+      section + section {
+        padding-top: 16px;
+        border-top: 1px solid #e5e2dc;
+      }
+      p {
+        margin: 0 0 16px;
+        color: #4e5752;
+      }
+      a {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+        min-height: 48px;
+        text-decoration: none;
+        font-weight: 600;
+        color: inherit;
+        border-radius: 10px;
+      }
+      .retry {
+        background: #112a24;
+        color: #fff;
+        margin: 24px 0 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><img src="/qala.svg" width="40" height="40" alt="" />QalaCheck</header>
+      <article>
+        <section>
+          <h1>Нет подключения к интернету</h1>
+          <p>Эта страница пока недоступна без сети. Сохранённые черновики остались на устройстве.</p>
+        </section>
+        <section lang="kk">
+          <h2>Интернет байланысы жоқ</h2>
+          <p>Бұл бетті әзірге желісіз ашу мүмкін емес. Сақталған нобайлар құрылғыда қалды.</p>
+        </section>
+        <a class="retry" href="">Повторить / <span lang="kk">Қайталау</span></a>
+        <a href="/">Открыть карту / <span lang="kk">Картаны ашу</span></a>
+      </article>
+    </main>
+  </body>
+</html>

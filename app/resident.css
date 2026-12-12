@@ -1,0 +1,100 @@
+.zone-card {
+  @apply grid gap-md;
+}
+.report-action {
+  @apply sticky bottom-0 bg-bg-surface pt-sm;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.ticket,
+.subcard {
+  @apply grid min-w-0 gap-sm rounded-card border border-border-default p-md text-left;
+  overflow-wrap: anywhere;
+}
+.ticket:hover {
+  @apply bg-bg-canvas;
+}
+.badge {
+  @apply rounded-badge px-sm py-xs text-body-medium text-brand-primary;
+}
+.badge.active {
+  @apply bg-status-ok-bg text-status-ok-text;
+}
+.badge.expiring_soon,
+.hint {
+  @apply bg-status-warn-bg;
+}
+.badge.expired {
+  @apply bg-bg-subtle text-ink-secondary;
+}
+.hint {
+  @apply rounded-button p-md text-ink-primary;
+}
+.secondary {
+  @apply flex items-center justify-center gap-sm rounded-button border border-border-strong bg-bg-surface px-md py-sm text-body-medium text-brand-primary;
+}
+.secondary:hover {
+  @apply bg-bg-canvas;
+}
+.sheet button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.sheet .primary {
+  @apply whitespace-normal px-md py-sm;
+}
+.sheet {
+  overflow-wrap: anywhere;
+}
+.sheet h2 {
+  @apply text-brand-primary;
+}
+.sheet textarea {
+  min-width: 0;
+  width: 100%;
+}
+.upload {
+  @apply flex min-h-24 flex-1 cursor-pointer items-center justify-center gap-md rounded-card border border-dashed border-ink-muted bg-bg-canvas p-md text-body-medium;
+}
+.upload:focus-within,
+.compare:focus-within {
+  outline: 2px solid theme(colors.brand-primary);
+  outline-offset: 2px;
+}
+.round-mark {
+  @apply grid size-14 place-items-center rounded-full bg-bg-subtle text-brand-primary;
+}
+.map-area .outbox {
+  @apply absolute left-lg top-[78px] flex items-center gap-sm px-md text-body-medium;
+  z-index: 2;
+}
+.map-area:has(.outbox) .notice {
+  top: 132px;
+  max-width: min(66%, 340px);
+}
+.history {
+  @apply ml-sm border-l border-border-strong;
+}
+.history li {
+  @apply relative mb-lg grid gap-xs pl-5;
+}
+.history li:last-child {
+  margin-bottom: 0;
+}
+.history li:before {
+  @apply absolute -left-[6px] top-xs size-[11px] rounded-full bg-brand-hover;
+  content: '';
+}
+.compare {
+  @apply relative aspect-[5/3] overflow-hidden rounded-card bg-bg-subtle;
+}
+.compare span {
+  @apply rounded-badge bg-brand-primary px-sm py-xs text-caption text-bg-surface;
+}
+@media (max-width: 767px) {
+  .sheet {
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .sheet .secondary {
+    @apply px-sm;
+  }
+}

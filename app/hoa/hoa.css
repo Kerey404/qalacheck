@@ -1,0 +1,289 @@
+.hoa {
+  @apply min-h-screen text-ink-primary bg-bg-canvas;
+  min-width: 1024px;
+  --gutter: max(24px, calc((100vw - 1480px) / 2));
+}
+.hoa header,
+.hoa nav {
+  @apply flex items-center bg-bg-surface text-brand-primary;
+  padding-inline: var(--gutter);
+}
+.hoa header {
+  @apply flex-nowrap gap-lg py-md;
+}
+.hoa .divider {
+  @apply h-5 border-l border-border-strong;
+}
+.hoa .demo {
+  @apply rounded-badge px-sm py-xs bg-bg-subtle text-caption font-semibold;
+}
+.hoa .court {
+  @apply flex items-center gap-sm rounded-button border border-border-default pl-md;
+}
+.hoa .court select {
+  border: 0;
+  max-width: 245px;
+  padding-left: 0;
+}
+.hoa .plain,
+.hoa summary,
+.hoa nav button,
+.hoa .base-switch button {
+  @apply flex items-center gap-sm text-body-medium;
+}
+.hoa .plain {
+  @apply justify-center text-ink-secondary px-sm rounded-button;
+}
+.hoa .plain:hover {
+  @apply bg-bg-subtle text-brand-primary;
+}
+.hoa nav {
+  @apply gap-8 border-b border-border-default;
+}
+.hoa nav button {
+  @apply border-b-[3px] border-transparent min-h-[54px] text-ink-secondary;
+}
+.hoa nav [aria-current] {
+  @apply text-brand-primary border-brand-primary font-semibold;
+}
+.hoa button:disabled {
+  @apply cursor-default opacity-50;
+}
+.hoa .desk {
+  padding: 24px var(--gutter) 48px;
+}
+.hoa h1 {
+  @apply text-h1 text-brand-primary;
+}
+.hoa h2 {
+  @apply text-h2 text-brand-primary;
+}
+.hoa h3 {
+  @apply text-body-medium font-semibold;
+}
+.hoa .between,
+.hoa .page-title,
+.hoa .message,
+.hoa .zone-line {
+  @apply flex items-center justify-between gap-sm flex-wrap;
+}
+.hoa .page-title,
+.hoa .zone-line {
+  @apply mb-5;
+}
+.hoa .page-title p {
+  @apply text-ink-secondary text-caption mt-xs;
+}
+.hoa .page-title button,
+.hoa .secondary {
+  @apply border border-border-strong bg-bg-surface;
+}
+.hoa .message {
+  @apply mb-md bg-status-ok-bg border border-border-default rounded-button pl-lg text-brand-primary;
+}
+.hoa .bad {
+  @apply bg-status-err-bg text-ink-primary;
+}
+.hoa .workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(354px, 32vw, 440px);
+  gap: 20px;
+  align-items: start;
+}
+.hoa .box {
+  @apply min-w-0 bg-bg-surface border border-border-default rounded-card p-5;
+}
+.hoa .table-wrap {
+  @apply overflow-hidden p-0;
+}
+.hoa .login {
+  max-width: 420px;
+  margin: 10vh auto;
+}
+.hoa .form,
+.hoa .review,
+.hoa .claim {
+  @apply grid gap-md;
+}
+.hoa .review,
+.hoa .form {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.hoa .form label {
+  @apply grid gap-xs text-body-medium text-ink-secondary;
+}
+.hoa select,
+.hoa input {
+  @apply min-w-0 bg-bg-surface border border-border-strong rounded-button px-md text-body text-ink-primary;
+  min-height: 44px;
+  max-width: 100%;
+}
+.hoa input::placeholder {
+  @apply text-ink-muted;
+}
+.hoa input[type='file'] {
+  @apply text-caption px-sm py-sm;
+}
+.hoa input[readonly] {
+  @apply bg-bg-subtle;
+}
+.hoa .two,
+.hoa .decision {
+  @apply grid grid-cols-2 gap-sm;
+}
+.hoa .decision button:only-child {
+  grid-column: span 2;
+}
+.hoa .primary,
+.hoa .secondary {
+  @apply min-h-11 px-md py-sm text-body-medium rounded-button leading-5;
+}
+.hoa .secondary:hover,
+.hoa .thumbs button:hover {
+  @apply bg-bg-subtle;
+}
+.hoa .filterline {
+  @apply flex items-center gap-md p-lg pb-sm;
+}
+.hoa .filterline select {
+  max-width: 42%;
+}
+.hoa .lookup {
+  @apply relative flex flex-1 items-center;
+}
+.hoa .lookup svg {
+  @apply absolute left-md text-ink-secondary;
+}
+.hoa .lookup input {
+  @apply w-full pl-10;
+}
+.hoa .status-filters {
+  @apply flex flex-wrap gap-xs px-lg pb-md;
+}
+.hoa .status-filters button {
+  @apply flex items-center gap-sm px-md rounded-button text-caption font-medium text-ink-secondary;
+}
+.hoa .status-filters code {
+  @apply opacity-100;
+}
+.hoa .status-filters [aria-pressed='true'],
+.hoa .base-switch [aria-pressed='true'] {
+  @apply bg-brand-primary text-bg-surface;
+}
+.hoa table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+.hoa th,
+.hoa td {
+  @apply border-t border-border-default px-md py-md text-body align-top;
+}
+.hoa th {
+  @apply text-caption bg-bg-canvas font-medium text-ink-secondary;
+}
+.hoa td:first-child,
+.hoa th:first-child {
+  padding-left: 18px;
+}
+.hoa td code {
+  white-space: nowrap;
+}
+.hoa tbody tr {
+  cursor: pointer;
+}
+.hoa tbody tr:hover {
+  @apply bg-bg-canvas;
+}
+.hoa tr[aria-selected='true'] {
+  @apply bg-status-ok-bg;
+  box-shadow: inset 3px 0 theme(colors.status-ok-text);
+}
+.hoa .summary {
+  @apply block text-left leading-5;
+  overflow-wrap: anywhere;
+}
+.hoa .summary code {
+  @apply text-ink-secondary block mb-xs;
+}
+.hoa .state {
+  @apply flex gap-xs items-center text-caption font-medium;
+}
+.hoa .state .dot {
+  @apply size-[9px];
+}
+.hoa .empty {
+  @apply text-center text-ink-secondary p-8;
+}
+.hoa .shot,
+.hoa .empty-photo {
+  @apply relative bg-bg-canvas grid place-content-center justify-items-center gap-sm rounded-button overflow-hidden text-ink-secondary;
+}
+.hoa .shot {
+  aspect-ratio: 1.6;
+}
+.hoa .empty-photo {
+  @apply min-h-24 border border-dashed border-border-strong text-caption;
+}
+.hoa .thumbs {
+  @apply flex gap-sm overflow-x-auto;
+}
+.hoa .thumbs button {
+  @apply overflow-hidden rounded-badge border-2 border-transparent shrink-0;
+}
+.hoa .thumbs [aria-pressed='true'] {
+  @apply border-brand-hover;
+}
+.hoa summary {
+  @apply min-h-11 cursor-pointer text-brand-primary;
+}
+.hoa .claim {
+  @apply border-t border-border-default pt-lg;
+}
+.hoa .note {
+  @apply bg-bg-canvas rounded-button p-md text-caption leading-5 text-ink-secondary;
+}
+.hoa .note strong {
+  @apply text-ink-primary;
+}
+.hoa .mapbox {
+  position: relative;
+  overflow: hidden;
+  min-height: 620px;
+  height: calc(100dvh - 310px);
+}
+.hoa .base-switch,
+.hoa .plusminus {
+  @apply absolute bg-bg-surface border border-border-default rounded-button overflow-hidden flex top-lg left-lg;
+}
+.hoa .base-switch button {
+  @apply px-md;
+}
+.hoa .plusminus {
+  @apply right-lg left-auto grid text-h1;
+}
+.hoa .plusminus button + button {
+  @apply border-t border-border-default;
+}
+.hoa .zone-line select {
+  max-width: 70%;
+}
+@media (max-width: 1180px) {
+  .hoa .workspace {
+    gap: 14px;
+  }
+  .hoa th,
+  .hoa td {
+    padding-inline: 8px;
+  }
+  .hoa .box:not(.table-wrap) {
+    padding: 16px;
+  }
+  .hoa .status-filters button {
+    padding-inline: 7px;
+  }
+  .hoa .court select {
+    max-width: 200px;
+  }
+}
