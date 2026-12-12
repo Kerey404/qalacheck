@@ -3,10 +3,11 @@ import { redirect } from 'next/navigation';
 import { manager } from '@/lib/server/auth';
 import Dashboard from '@/components/hoa/dashboard';
 export default async function Page() {
+  let localDemo: boolean;
   try {
-    await manager(await headers());
+    localDemo = (await manager(await headers())) === null;
   } catch {
     redirect('/login');
   }
-  return <Dashboard />;
+  return <Dashboard localDemo={localDemo} />;
 }

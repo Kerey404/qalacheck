@@ -71,6 +71,14 @@
   top: 132px;
   max-width: min(66%, 340px);
 }
+.onboarding {
+  @apply absolute left-1/2 top-[70px] z-[3] w-[calc(100%-32px)] max-w-[22rem] -translate-x-1/2 overflow-y-auto px-md pb-md md:left-xl md:top-24 md:translate-x-0;
+  max-height: max(8rem, calc(100% - 155px - env(safe-area-inset-bottom)));
+}
+.map-area:has(.outbox) .onboarding {
+  top: 126px;
+  max-height: max(7rem, calc(100% - 211px - env(safe-area-inset-bottom)));
+}
 .history {
   @apply ml-sm border-l border-border-strong;
 }

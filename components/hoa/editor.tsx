@@ -209,7 +209,12 @@ function CanvasForm({
       </section>
       <section className="box review">
         <h2>{t(zone ? 'editZone' : 'newZone')}</h2>
-        <p className="text-ink-secondary">{t(editing ? 'editHelp' : 'drawHelp')}</p>
+        <ol className="grid list-decimal gap-xs rounded-card bg-bg-canvas py-md pl-8 pr-md text-ink-secondary">
+          <li>{t(zone ? 'drawRedrawStep' : 'drawVerticesStep')}</li>
+          <li>{t('drawCloseStep')}</li>
+          <li>{t('drawSaveStep')}</li>
+        </ol>
+        {editing && <p className="text-ink-secondary">{t('editHelp')}</p>}
         <button
           className="secondary"
           disabled={!ready}

@@ -9,7 +9,13 @@ export async function findPlaces(q: string, signal: AbortSignal): Promise<Place[
   return response.json();
 }
 
-export function PlaceSearch({ choose }: { choose: (place: Place) => void }) {
+export function PlaceSearch({
+  choose,
+  inline = false,
+}: {
+  choose: (place: Place) => void;
+  inline?: boolean;
+}) {
   const t = useTranslations();
   const [q, input] = useState('');
   const [open, toggle] = useState(false);
@@ -24,7 +30,9 @@ export function PlaceSearch({ choose }: { choose: (place: Place) => void }) {
     fail(false);
     const timer = setTimeout(() => {
       findPlaces(q, request.signal)
-        .then(set)
+        .then((places) => {
+          if (!request.signal.aborted) set(places);
+        })
         .catch(() => {
           if (!request.signal.aborted) fail(true);
         })
@@ -47,7 +55,7 @@ export function PlaceSearch({ choose }: { choose: (place: Place) => void }) {
 
   return (
     <div
-      className="search"
+      className={inline ? 'search search-inline' : 'search'}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) toggle(false);
       }}
@@ -92,7 +100,7 @@ export function PlaceSearch({ choose }: { choose: (place: Place) => void }) {
         </button>
       )}
       {open && (
-        <div id="places" className="results panel">
+        <div className="results panel">
           {busy || error || !results.length ? (
             <p className="p-lg" role="status">
               {t(busy ? 'loading' : error ? 'failed' : 'noResults')}

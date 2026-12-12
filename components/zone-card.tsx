@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { fills } from '@/lib/layers';
 import type { Draft } from '@/lib/outbox';
-import { warranty, type ZoneCard, type Ticket } from '@/lib/resident';
+import { warranty, type ZoneCard } from '@/lib/resident';
 import { Sheet } from './details';
 import { Timeline } from './timeline';
 import { ReportForm } from './report';
@@ -36,6 +36,11 @@ function Guarantee({ zone }: { zone: ZoneCard }) {
             <span className={'badge ' + info.status}>{t('warranty_' + info.status)}</span>
             {info.remaining > 0 && <code>{t('remaining', { days: info.remaining })}</code>}
           </div>
+          {info.status !== 'expired' && (
+            <p className="text-ink-secondary">
+              {t(info.status === 'active' ? 'warrantyActiveHint' : 'warrantyEndingHint')}
+            </p>
+          )}
           <div
             role="progressbar"
             aria-label={t('warranty')}
@@ -57,6 +62,7 @@ function Guarantee({ zone }: { zone: ZoneCard }) {
         </>
       ) : !zone.contract?.acceptance_date ? (
         <>
+          <p className="text-ink-secondary">{t('warrantyUnknownHint')}</p>
           <p className="text-ink-secondary">{t('askAct')}</p>
           <button
             className="secondary"
@@ -83,7 +89,7 @@ function Guarantee({ zone }: { zone: ZoneCard }) {
           )}
         </>
       ) : (
-        <p>{t('missingTerm')}</p>
+        <p className="text-ink-secondary">{t('warrantyMissingTermHint')}</p>
       )}
     </div>
   );
@@ -93,6 +99,8 @@ export function ZoneSheet({
   code,
   initial,
   preferred,
+  startReport,
+  historyIssue,
   draft,
   close,
   refresh,
@@ -100,6 +108,8 @@ export function ZoneSheet({
   code: string;
   initial?: ZoneCard;
   preferred?: number;
+  startReport?: boolean;
+  historyIssue?: number;
   draft?: Draft;
   close: () => void;
   refresh: () => void;
@@ -108,8 +118,10 @@ export function ZoneSheet({
   const locale = useLocale();
   const [zone, setZone] = useState(initial);
   const [level, expand] = useState(1);
-  const [screen, show] = useState<'card' | 'report' | 'timeline'>(draft ? 'report' : 'card');
-  const [ticket, view] = useState<Ticket>();
+  const [screen, show] = useState<'card' | 'report' | 'timeline'>(
+    draft || startReport ? 'report' : historyIssue ? 'timeline' : 'card',
+  );
+  const [ticketId, view] = useState(historyIssue);
   const [version, reload] = useState(0);
   const [failure, fail] = useState<'wrongCode' | 'failed'>();
   const start = useRef(0);
@@ -145,14 +157,26 @@ export function ZoneSheet({
   const ordered = [...zone.issues].sort(
     (a, b) => Number(b.human_id === preferred) - Number(a.human_id === preferred),
   );
+  const ticket = zone.issues.find((item) => item.human_id === ticketId);
   const back = () => show('card');
   return (
     <Sheet
       title={screen === 'report' ? t('report') : screen === 'timeline' ? t('history') : zone.courtyard}
       close={close}
     >
-      {screen === 'timeline' && ticket ? (
-        <Timeline ticket={ticket} demo={!!zone.demo} back={back} />
+      {screen === 'timeline' ? (
+        ticket ? (
+          <Timeline ticket={ticket} demo={!!zone.demo} back={back} />
+        ) : (
+          <div className="grid gap-md">
+            <p role="status" className="text-ink-secondary">
+              {t('historyUnavailable')}
+            </p>
+            <button className="secondary" onClick={back}>
+              {t('back')}
+            </button>
+          </div>
+        )
       ) : screen === 'report' ? (
         <ReportForm
           zone={zone}
@@ -223,7 +247,7 @@ export function ZoneSheet({
                   key={i.human_id}
                   className="ticket"
                   onClick={() => {
-                    view(i);
+                    view(i.human_id);
                     show('timeline');
                   }}
                 >

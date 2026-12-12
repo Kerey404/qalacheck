@@ -79,6 +79,12 @@
   .search input {
     @apply h-12 min-w-0 flex-1 bg-transparent pr-sm text-[16px] outline-none placeholder:text-ink-muted;
   }
+  .search.search-inline {
+    @apply order-none w-full flex-wrap gap-y-0;
+  }
+  .search-inline .results {
+    @apply static mt-0 w-full max-h-[32dvh];
+  }
   .results {
     @apply absolute inset-x-0 top-full mt-sm max-h-[48dvh] overflow-y-auto p-xs;
   }
@@ -135,8 +141,11 @@
     pointer-events: auto;
   }
   .actions .primary {
-    @apply min-w-0 max-w-[295px] flex-1 px-sm py-sm md:flex-none md:px-8;
+    @apply min-h-14 min-w-0 max-w-[295px] flex-1 px-sm py-sm md:flex-none md:px-xl;
     box-shadow: 0 4px 12px rgb(17 42 36 / 14%);
+  }
+  .actions .secondary {
+    @apply min-h-14 min-w-0 max-w-[180px] flex-1 px-sm text-center md:flex-none md:px-lg;
   }
   dialog {
     @apply m-auto mb-0 w-full max-w-[450px] rounded-t-sheet bg-bg-surface text-ink-primary md:mb-auto md:rounded-sheet;
@@ -179,6 +188,7 @@
     .search {
       order: 0;
       width: min(43vw, 530px);
+      min-width: 0;
     }
     .search input {
       @apply text-body;
@@ -189,7 +199,7 @@
   }
   @media (min-width: 768px) and (max-width: 899px) {
     .actions {
-      margin-left: 210px;
+      margin-left: 240px;
     }
   }
   @media (max-width: 767px) {
@@ -233,6 +243,9 @@
     }
     .actions .primary {
       @apply gap-sm text-body-medium;
+    }
+    .actions .secondary {
+      gap: 4px;
     }
     .search input {
       font-size: 14px;

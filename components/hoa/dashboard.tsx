@@ -5,6 +5,7 @@ import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { Building2, Inbox, LogOut, Map as MapIcon, RefreshCw, Files, Settings2, X } from 'lucide-react';
 import { Language } from '@/components/language';
+import { DemoNavigation } from '@/components/demo-navigation';
 import { Sheet } from '@/components/details';
 import { call, downloadFile, type Tools } from '@/components/hoa/client';
 import { InboxView } from '@/components/hoa/inbox';
@@ -14,7 +15,13 @@ const Editor = dynamic(() => import('@/components/hoa/editor'), { ssr: false });
 const tabs = { inbox: Inbox, plots: MapIcon, registry: Files };
 type Tab = keyof typeof tabs;
 
-export default function Dashboard({ loginOnly = false }: { loginOnly?: boolean }) {
+export default function Dashboard({
+  loginOnly = false,
+  localDemo = false,
+}: {
+  loginOnly?: boolean;
+  localDemo?: boolean;
+}) {
   const t = useTranslations();
   const lang = useLocale();
   const [tab, select] = useState<Tab>('inbox');
@@ -126,6 +133,7 @@ export default function Dashboard({ loginOnly = false }: { loginOnly?: boolean }
           {board?.demo && <span className="demo">{t('demo')}</span>}
         </div>
         <div className="flex items-center gap-md">
+          {localDemo && <DemoNavigation to="map" />}
           {board && (
             <>
               <label className="court">

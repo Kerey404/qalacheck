@@ -33,6 +33,19 @@ test('missing courtyard has localized recovery actions and no manager navigation
     assert.doesNotMatch(page, /href="\/hoa/);
   }
 });
+test('residents can open a specific public issue history by link', async () => {
+  for (const messages of [ru, kk]) {
+    const headers = { cookie: 'NEXT_LOCALE=' + (messages === ru ? 'ru' : 'kk') };
+    const res = await fetch(origin + '/z/ESIL-042?issue=1', { headers });
+    assert.equal(res.status, 200);
+    const page = (await res.text()).split('<script>')[0];
+    assert.ok(page.includes(messages.history));
+    assert.ok(page.includes(messages.status_confirmed));
+    assert.doesNotMatch(page, /href="\/hoa/);
+    const missing = await fetch(origin + '/z/ESIL-042?issue=99', { headers });
+    assert.ok((await missing.text()).split('<script>')[0].includes(messages.historyUnavailable));
+  }
+});
 
 test('requires a valid viewport', async () => {
   for (const box of ['', '0,0,1', '3,4,1,2', '0,,2,2', '0,0,0,0', '0,0,200,110', 'NaN,1,2,3']) {

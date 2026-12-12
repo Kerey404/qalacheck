@@ -1,12 +1,14 @@
 'use client';
 
-import { useCallback, useState, useEffect } from 'react';
+import { useCallback, useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { Language } from './language';
 import { useTranslations } from 'next-intl';
 import {
   ChevronRight,
+  Camera,
   CircleHelp,
   Footprints,
   LayoutGrid,
@@ -25,6 +27,8 @@ import { PlaceSearch } from '@/components/search';
 import { Legend, Sheet, ZoneDetails } from '@/components/details';
 import { Scanner } from '@/components/scanner';
 import { useMap } from '@/components/use-map';
+import { MapHover } from '@/components/map-hover';
+import { DemoNavigation } from '@/components/demo-navigation';
 import { ZoneSheet } from './zone-card';
 import { Outbox } from './outbox';
 import { Verification } from './verification';
@@ -49,13 +53,28 @@ function Playground() {
   );
 }
 const icons = { all: LayoutGrid, playground: Playground, path: Footprints, landscaping: Trees };
+const onboardingKey = 'qalacheck.onboarding.dismissed';
+const exampleCodes = ['ESIL-042', 'SARY-076'] as const;
 
-export default function ResidentMap({ code, initial }: { code?: string; initial?: ZoneCard }) {
+export default function ResidentMap({
+  code,
+  initial,
+  historyIssue,
+  localDemo = false,
+}: {
+  code?: string;
+  initial?: ZoneCard;
+  historyIssue?: number;
+  localDemo?: boolean;
+}) {
   const t = useTranslations();
   const router = useRouter();
+  const atHome = usePathname() === '/';
   const [draft, resume] = useState<Draft>();
   const [category, filter] = useState<Category | null>(null);
-  const [panel, show] = useState<'scan' | 'legend' | 'list'>();
+  const [panel, show] = useState<'scan' | 'legend' | 'list' | 'chooseReportZone'>();
+  const [guide, showGuide] = useState(false);
+  const help = useRef<HTMLButtonElement>(null);
   const [geoError, warn] = useState(false);
   const [offline, setOffline] = useState(false);
   useEffect(() => {
@@ -70,6 +89,23 @@ export default function ResidentMap({ code, initial }: { code?: string; initial?
       window.removeEventListener('offline', update);
     };
   }, []);
+  useEffect(() => {
+    if (!atHome) return;
+    try {
+      showGuide(localStorage.getItem(onboardingKey) !== 'true');
+    } catch {
+      showGuide(true);
+    }
+  }, [atHome]);
+  function dismissGuide(restoreFocus = true) {
+    showGuide(false);
+    try {
+      localStorage.setItem(onboardingKey, 'true');
+    } catch {
+      // The guide still closes for this visit when storage is unavailable.
+    }
+    if (restoreFocus) help.current?.focus();
+  }
   const { map, container, visible, selection, select, move, loading, problem, failed, retry } = useMap(
     category,
     code,
@@ -90,6 +126,12 @@ export default function ResidentMap({ code, initial }: { code?: string; initial?
     },
     [move, select],
   );
+  function reportIn(shortCode: string) {
+    show(undefined);
+    resume(undefined);
+    filter(null);
+    select({ code: shortCode, report: true });
+  }
 
   function locate() {
     warn(false);
@@ -113,7 +155,7 @@ export default function ResidentMap({ code, initial }: { code?: string; initial?
           <h1 className="text-h1 text-brand-primary">QalaCheck</h1>
         </div>
         <PlaceSearch choose={choose} />
-        <div className="flex items-center gap-md sm:gap-xl">
+        <div className="flex items-center gap-xs lg:gap-md">
           <button
             className="city"
             aria-label={t('home')}
@@ -125,11 +167,25 @@ export default function ResidentMap({ code, initial }: { code?: string; initial?
             <MapPin size={17} />
             {t('city')}
           </button>
+          {atHome && localDemo && <DemoNavigation to="hoa" />}
+          {atHome && (
+            <button
+              ref={help}
+              className="icon rounded-button"
+              aria-label={t('onboardingTitle')}
+              aria-expanded={guide}
+              aria-controls={guide ? 'map-onboarding' : undefined}
+              onClick={() => (guide ? dismissGuide() : showGuide(true))}
+            >
+              <CircleHelp size={21} aria-hidden />
+            </button>
+          )}
           <Language />
         </div>
       </header>
       <section className="map-area" aria-label={t('map')}>
         <div ref={container} className="absolute inset-0" />
+        <MapHover map={map} zones={zones} />
         <Outbox
           resume={(item) => {
             resume(item);
@@ -153,6 +209,46 @@ export default function ResidentMap({ code, initial }: { code?: string; initial?
             );
           })}
         </div>
+        {atHome && guide && (
+          <section
+            id="map-onboarding"
+            aria-labelledby="map-onboarding-title"
+            className="onboarding panel"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') dismissGuide();
+            }}
+          >
+            <div className="flex items-center justify-between gap-xs">
+              <h2 id="map-onboarding-title" className="text-h2 text-brand-primary">
+                {t('onboardingTitle')}
+              </h2>
+              <button
+                className="icon rounded-button"
+                aria-label={t('closeOnboarding')}
+                onClick={() => dismissGuide()}
+              >
+                <X size={18} aria-hidden />
+              </button>
+            </div>
+            <ol className="grid list-decimal gap-xs pl-lg text-ink-secondary">
+              <li>{t('onboardingChoose')}</li>
+              <li>{t('onboardingPhoto')}</li>
+              <li>{t('onboardingClaim')}</li>
+            </ol>
+            <div className="mt-md flex flex-wrap gap-xs">
+              {exampleCodes.map((key, index) => (
+                <Link
+                  key={key}
+                  href={'/z/' + key}
+                  className="secondary min-h-11"
+                  onClick={() => dismissGuide(false)}
+                >
+                  {t(index === 0 ? 'onboardingArman' : 'onboardingNoAct')}
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
         {offline ? (
           <p role="status" className="notice panel">
             {t('offlineMode')}
@@ -202,8 +298,6 @@ export default function ResidentMap({ code, initial }: { code?: string; initial?
           <button className="icon panel" aria-label={t('locate')} onClick={locate}>
             <LocateFixed size={22} />
           </button>
-        </div>
-        <div className="actions">
           <button
             className="icon panel md:hidden"
             aria-label={t('legend')}
@@ -211,12 +305,24 @@ export default function ResidentMap({ code, initial }: { code?: string; initial?
           >
             <CircleHelp />
           </button>
-          <button className="primary" onClick={() => show('scan')}>
-            <ScanQrCode size={24} />
-            {t('scan')}
-          </button>
           <button className="icon panel md:hidden" aria-label={t('list')} onClick={() => show('list')}>
             <List />
+          </button>
+        </div>
+        <div className="actions">
+          <button
+            className="primary"
+            onClick={() => {
+              if (guide) dismissGuide(false);
+              show('chooseReportZone');
+            }}
+          >
+            <Camera size={20} aria-hidden />
+            {t('report')}
+          </button>
+          <button className="secondary" onClick={() => show('scan')}>
+            <ScanQrCode size={20} aria-hidden />
+            {t('scan')}
           </button>
         </div>
       </section>
@@ -224,11 +330,36 @@ export default function ResidentMap({ code, initial }: { code?: string; initial?
         <Sheet title={t(panel)} close={() => show(undefined)}>
           {panel === 'scan' ? (
             <Scanner
+              localDemo={localDemo}
               choose={(key) => {
                 show(undefined);
                 router.push('/z/' + encodeURIComponent(key));
               }}
             />
+          ) : panel === 'chooseReportZone' ? (
+            <div className="grid gap-md">
+              <p className="text-ink-secondary">{t('chooseReportHint')}</p>
+              <PlaceSearch inline choose={(place) => reportIn(place.short_code)} />
+              {!!zones.length && (
+                <div className="grid gap-xs">
+                  <h3 className="text-h2">{t('courtsInView')}</h3>
+                  {zones.map((zone) => (
+                    <button
+                      key={zone.short_code}
+                      className="row"
+                      onClick={() => reportIn(zone.short_code)}
+                    >
+                      <MapPin size={18} aria-hidden />
+                      <span className="min-w-0 flex-1">
+                        <strong>{zone.courtyard}</strong>
+                        <span className="block text-caption text-ink-secondary">{zone.address}</span>
+                      </span>
+                      <code>{zone.short_code}</code>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           ) : panel === 'legend' ? (
             <Legend />
           ) : issues.length ? (
@@ -258,10 +389,12 @@ export default function ResidentMap({ code, initial }: { code?: string; initial?
       )}
       {selection?.code ? (
         <ZoneSheet
-          key={selection.code}
+          key={selection.code + (selection.report ? ':report' : '')}
           code={selection.code}
           draft={draft}
           preferred={selection.issue}
+          startReport={selection.report}
+          historyIssue={selection.code === code ? historyIssue : undefined}
           initial={selection.code === initial?.short_code ? initial : undefined}
           refresh={retry}
           close={() => {

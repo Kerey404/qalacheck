@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { home, type Category, type ViewportData, type Place } from '@/lib/model';
 import { addLayers, getStyle, plainStyle, updateLayers } from '@/lib/layers';
 
-export type Selection = { code: string | null; issue?: number };
+export type Selection = { code: string | null; issue?: number; report?: boolean };
 const initial: ViewportData = { issues: [], zones: [] };
 
 export function useMap(category: Category | null, code?: string, place?: Place) {

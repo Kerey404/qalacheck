@@ -34,6 +34,16 @@ function Review({ board, busy, save, download, item }: { item: Case } & Tools) {
   const act = activeAct(board.acts, item.code);
   const info = warranty(act);
   const actions = { confirm: Check, request: Camera, start: Play, resolve: CheckCheck };
+  const claimNext =
+    item.status === 'confirmed' && (info?.status === 'active' || info?.status === 'expiring_soon');
+  const nextAction =
+    item.status === 'submitted'
+      ? 'confirm'
+      : item.status === 'confirmed' && !claimNext
+        ? 'start'
+        : item.status === 'in_progress'
+          ? 'resolve'
+          : undefined;
   const date = new Intl.DateTimeFormat(lang, {
     timeZone: 'Asia/Almaty',
     dateStyle: 'medium',
@@ -146,11 +156,11 @@ function Review({ board, busy, save, download, item }: { item: Case } & Tools) {
           <div className="decision">
             {(Object.keys(actions) as (keyof typeof actions)[])
               .filter((a) => transitions[a].includes(item.status))
-              .map((action, i) => {
+              .map((action) => {
                 const Icon = actions[action];
                 return (
                   <button
-                    className={i === 0 && action !== 'request' ? 'primary' : 'secondary'}
+                    className={action === nextAction ? 'primary' : 'secondary'}
                     key={action}
                     disabled={
                       busy || (action === 'request' && last?.event_type === 'overview_requested')
@@ -208,14 +218,14 @@ function Review({ board, busy, save, download, item }: { item: Case } & Tools) {
         {(board.demo || !board.profile || !act?.clause || !act.contract_number || !info) && (
           <p className="text-caption text-ink-secondary">{t('draftHint')}</p>
         )}
-        <div className="flex gap-sm">
+        <div className="flex flex-wrap gap-sm">
           <button
-            className="secondary flex-1"
+            className={(claimNext ? 'primary' : 'secondary') + ' flex-1'}
             disabled={busy}
             onClick={() => download('claim', String(item.human_id))}
           >
             <FileDown size={17} />
-            {t('downloadClaim')}
+            {t('downloadClaimPdf')}
           </button>
           <button
             className="secondary"

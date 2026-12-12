@@ -9,7 +9,7 @@ import { Language } from './language';
 import { Sheet } from './details';
 import { Scanner } from './scanner';
 
-export function MissingCourt({ code }: { code: string }) {
+export function MissingCourt({ code, localDemo }: { code: string; localDemo: boolean }) {
   const t = useTranslations();
   const router = useRouter();
   const [scanner, scan] = useState(false);
@@ -108,6 +108,7 @@ export function MissingCourt({ code }: { code: string }) {
       {scanner && (
         <Sheet title={t('scan')} close={() => scan(false)}>
           <Scanner
+            localDemo={localDemo}
             choose={(key) => {
               scan(false);
               if (key === code) router.refresh();

@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Flashlight } from 'lucide-react';
+import { Camera, Flashlight } from 'lucide-react';
 import type QrScanner from 'qr-scanner';
 
-export function Scanner({ choose }: { choose: (code: string) => void }) {
+export function Scanner({ choose, localDemo }: { choose: (code: string) => void; localDemo: boolean }) {
   const t = useTranslations();
+  const hintId = useId();
   const select = useRef(choose);
   useEffect(() => {
     select.current = choose;
@@ -13,6 +14,7 @@ export function Scanner({ choose }: { choose: (code: string) => void }) {
   const reader = useRef<QrScanner>(null);
   const [flash, setFlash] = useState<boolean>();
   const [unavailable, disable] = useState(false);
+  const [camera, enableCamera] = useState(!localDemo);
   const [code, setCode] = useState('');
   const [error, setError] = useState<'wrongCode' | 'failed'>();
   const last = useRef('');
@@ -30,6 +32,7 @@ export function Scanner({ choose }: { choose: (code: string) => void }) {
   }, []);
 
   useEffect(() => {
+    if (!camera) return;
     let disposed = false;
     async function start() {
       const { default: Reader } = await import('qr-scanner');
@@ -50,7 +53,7 @@ export function Scanner({ choose }: { choose: (code: string) => void }) {
         scanner.destroy();
         return;
       }
-      if (await scanner.hasFlash().catch(() => false)) setFlash(false);
+      if ((await scanner.hasFlash().catch(() => false)) && !disposed) setFlash(false);
     }
     start().catch(() => {
       if (!disposed) disable(true);
@@ -59,7 +62,7 @@ export function Scanner({ choose }: { choose: (code: string) => void }) {
       disposed = true;
       reader.current?.destroy();
     };
-  }, [lookup]);
+  }, [camera, lookup]);
 
   return (
     <form
@@ -71,13 +74,18 @@ export function Scanner({ choose }: { choose: (code: string) => void }) {
     >
       {unavailable ? (
         <p className="text-ink-secondary">{t('cameraError')}</p>
-      ) : (
+      ) : camera ? (
         <video
           className="w-full rounded-card bg-brand-primary object-cover aspect-video"
           muted
           playsInline
           ref={video}
         />
+      ) : (
+        <button type="button" className="secondary" onClick={() => enableCamera(true)}>
+          <Camera size={18} aria-hidden />
+          {t('enableCamera')}
+        </button>
       )}
       {flash !== undefined && (
         <button
@@ -103,6 +111,10 @@ export function Scanner({ choose }: { choose: (code: string) => void }) {
           value={code}
           className="rounded-button border border-border-strong p-md font-mono uppercase"
           placeholder="ESIL-042"
+          aria-describedby={hintId}
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
           maxLength={100}
           required
           onChange={(e) => {
@@ -111,6 +123,19 @@ export function Scanner({ choose }: { choose: (code: string) => void }) {
           }}
         />
       </label>
+      <p id={hintId} className="text-caption text-ink-secondary">
+        {t('qrCodeHint')}
+      </p>
+      {localDemo && (
+        <div className="flex flex-wrap items-center gap-sm">
+          <span className="text-caption text-ink-secondary">{t('demoCodes')}</span>
+          {['ESIL-042', 'SARY-076'].map((example) => (
+            <button key={example} type="button" className="chip px-md" onClick={() => lookup(example)}>
+              <code>{example}</code>
+            </button>
+          ))}
+        </div>
+      )}
       {error && (
         <p role="alert" className="text-status-err-text">
           {t(error)}

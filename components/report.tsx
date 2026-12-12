@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Check, ChevronLeft, CloudOff, Paperclip, Plus, X } from 'lucide-react';
+import { Camera, Check, ChevronLeft, CloudOff, Copy, Paperclip, Plus, X } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type Draft, deviceId, send, reports } from '@/lib/outbox';
 import { type Evidence, blurThreshold, processPhoto } from '@/lib/photo';
@@ -11,11 +12,13 @@ function PhotoField({
   value,
   change,
   zone,
+  input,
 }: {
   type: 'defect' | 'overview';
   value?: Evidence;
   change: (v?: Evidence) => void;
   zone: ZoneCard;
+  input: React.RefObject<HTMLInputElement | null>;
 }) {
   const t = useTranslations();
   const [busy, wait] = useState(false);
@@ -48,6 +51,7 @@ function PhotoField({
           )}
           <span>{t(busy ? 'processing' : type === 'defect' ? 'photo' : 'overview')}</span>
           <input
+            ref={input}
             className="sr-only"
             type="file"
             disabled={busy}
@@ -80,11 +84,6 @@ function PhotoField({
           {t('photoError')}
         </p>
       )}
-      {value && value.blur_score < blurThreshold && (
-        <p role="status" className="hint">
-          {t('blur')}
-        </p>
-      )}
     </div>
   );
 }
@@ -111,7 +110,25 @@ export function ReportForm({
   const [busy, wait] = useState(false);
   const [result, done] = useState<number | Draft['state']>();
   const [error, fail] = useState(false);
+  const [copied, markCopied] = useState(false);
+  const [manualLink, showLink] = useState('');
+  const heading = useRef<HTMLHeadingElement>(null);
+  const linkInput = useRef<HTMLInputElement>(null);
+  const defectInput = useRef<HTMLInputElement>(null);
+  const overviewInput = useRef<HTMLInputElement>(null);
   const requestId = useRef(draft?.requestId);
+  const blurry =
+    defect && defect.blur_score < blurThreshold
+      ? defectInput
+      : overview && overview.blur_score < blurThreshold
+        ? overviewInput
+        : undefined;
+  useEffect(() => {
+    heading.current?.focus();
+  }, [step, result]);
+  useEffect(() => {
+    if (manualLink) linkInput.current?.focus();
+  }, [manualLink]);
   useEffect(() => {
     if (step !== 1) return;
     const abort = new AbortController();
@@ -161,21 +178,67 @@ export function ReportForm({
       wait(false);
     }
   }
-  if (result)
+  if (result) {
+    const historyPath =
+      typeof result === 'number'
+        ? '/z/' + encodeURIComponent(zone.short_code) + '?issue=' + result
+        : undefined;
     return (
       <div className="grid justify-items-center gap-lg py-lg text-center">
         <div className="round-mark">
           {typeof result === 'number' || result === 'draft' ? <Check /> : <CloudOff />}
         </div>
-        <h3 className="text-h1">
+        <h3 ref={heading} tabIndex={-1} className="text-h1">
           {typeof result === 'number' ? t(target ? 'attached' : 'sent', { number: result }) : t(result)}
         </h3>
-        {typeof result !== 'number' && <p className="text-ink-secondary">{t('outboxHint')}</p>}
-        <button className="primary w-full" onClick={finish}>
-          {t('done')}
-        </button>
+        {historyPath ? (
+          <>
+            <p className="text-ink-secondary">{t('reportNextStep')}</p>
+            <Link className="primary w-full" href={historyPath}>
+              {t('openIssueHistory')}
+            </Link>
+            <button
+              className="secondary w-full"
+              onClick={async () => {
+                const url = new URL(historyPath, window.location.origin).href;
+                try {
+                  await navigator.clipboard.writeText(url);
+                  markCopied(true);
+                } catch {
+                  showLink(url);
+                }
+              }}
+            >
+              {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
+              <span aria-live="polite">{t(copied ? 'issueLinkCopied' : 'copyIssueLink')}</span>
+            </button>
+            {manualLink && (
+              <label className="grid w-full gap-xs text-left">
+                {t('issueLink')}
+                <input
+                  ref={linkInput}
+                  className="w-full rounded-button border border-border-strong p-sm"
+                  readOnly
+                  value={manualLink}
+                  onFocus={(event) => event.currentTarget.select()}
+                />
+              </label>
+            )}
+            <button className="w-full text-body-medium text-brand-primary" onClick={finish}>
+              {t('done')}
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="text-ink-secondary">{t('outboxHint')}</p>
+            <button className="primary w-full" onClick={finish}>
+              {t('done')}
+            </button>
+          </>
+        )}
       </div>
     );
+  }
 
   return (
     <div className="grid gap-lg">
@@ -189,15 +252,15 @@ export function ReportForm({
           <ChevronLeft />
         </button>
         <div className="flex-1">
-          <p className="text-caption text-ink-secondary">
+          <p className="text-caption text-ink-secondary" aria-live="polite">
             {t('step', { step })} · <code>{zone.short_code}</code>
           </p>
-          <h3 className="text-h2">
-            {t(step === 1 ? 'duplicates' : step === 2 ? 'photos' : 'description')}
+          <h3 ref={heading} tabIndex={-1} className="text-h2">
+            {t(step === 1 ? 'reportStepCheck' : step === 2 ? 'reportStepPhoto' : 'reportStepSend')}
           </h3>
         </div>
       </div>
-      <div className="flex gap-xs">
+      <div className="flex gap-xs" aria-hidden="true">
         {[1, 2, 3].map((n) => (
           <span
             key={n}
@@ -260,8 +323,22 @@ export function ReportForm({
               {t('issue')} <code>№{target}</code>
             </p>
           )}
-          <PhotoField type="defect" value={defect} change={setDefect} zone={zone} />
-          <PhotoField type="overview" value={overview} change={setOverview} zone={zone} />
+          <PhotoField type="defect" value={defect} change={setDefect} zone={zone} input={defectInput} />
+          <PhotoField
+            type="overview"
+            value={overview}
+            change={setOverview}
+            zone={zone}
+            input={overviewInput}
+          />
+          {blurry && (
+            <div className="hint grid gap-xs">
+              <p role="status">{t('blur')}</p>
+              <button className="secondary justify-self-start" onClick={() => blurry.current?.click()}>
+                {t('retakePhoto')}
+              </button>
+            </div>
+          )}
           <p className="text-caption text-ink-secondary">{t('privacy')}</p>
           <button className="primary" disabled={!defect} onClick={() => setStep(3)}>
             {t('next')}
@@ -285,13 +362,25 @@ export function ReportForm({
             />
             <code className="justify-self-end">{description.length} / 500</code>
           </label>
+          {blurry && (
+            <div className="hint grid gap-xs">
+              <p>{t('blur')}</p>
+              <button
+                className="secondary justify-self-start"
+                disabled={busy}
+                onClick={() => setStep(2)}
+              >
+                {t('retakePhoto')}
+              </button>
+            </div>
+          )}
           {error && <p role="alert">{t('storageError')}</p>}
           <button
             disabled={busy || !description.trim()}
             className="primary"
             onClick={() => submit(false)}
           >
-            {t(busy ? 'processing' : target ? 'sendPhoto' : 'send')}
+            {t(busy ? 'processing' : blurry ? 'sendAnyway' : target ? 'sendPhoto' : 'send')}
           </button>
           <button disabled={busy} className="secondary" onClick={() => submit(true)}>
             {t('saveDraft')}
