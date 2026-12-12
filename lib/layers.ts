@@ -104,7 +104,7 @@ export function addLayers(map: Map) {
       'text-font': ['Noto Sans Bold'],
       'text-size': 14,
       'text-anchor': 'top',
-      'text-offset': [0, 0.8],
+      'text-offset': [0, 2.5],
       'text-allow-overlap': true,
     },
     paint: {

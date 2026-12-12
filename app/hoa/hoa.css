@@ -110,7 +110,7 @@
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
 }
-.hoa .form label {
+.hoa .form label:not(.upload) {
   @apply grid gap-xs text-body-medium text-ink-secondary;
 }
 .hoa select,
@@ -121,9 +121,6 @@
 }
 .hoa input::placeholder {
   @apply text-ink-muted;
-}
-.hoa input[type='file'] {
-  @apply text-caption px-sm py-sm;
 }
 .hoa input[readonly] {
   @apply bg-bg-subtle;

@@ -183,7 +183,7 @@ export function ZoneSheet({
                 {zone.address}
               </p>
             </div>
-            <div className="flex">
+            <div className="flex md:hidden">
               <button
                 className="icon"
                 aria-label={t('collapse')}

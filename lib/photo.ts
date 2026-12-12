@@ -5,6 +5,18 @@ import tokens from '@/design-freeze/v4.0/tokens.json';
 export type Evidence = { full: Blob; thumb: Blob; captured_at: string; blur_score: number };
 export const blurThreshold = 85;
 
+const stampTime = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Almaty',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+  timeZoneName: 'shortOffset',
+});
+
 export function laplacianVariance(data: Uint8ClampedArray, width: number, height: number) {
   const gray = new Float32Array(width * height);
   for (let i = 0; i < gray.length; i++)
@@ -75,7 +87,10 @@ export async function processPhoto(
     const full = scaled(image, 1600);
     const { width, height } = full.canvas;
     const size = Math.min(width / 35, height / 10);
-    const stamp = date.toISOString().slice(0, 19).replace('T', ' ') + ' UTC';
+    const { year, month, day, hour, minute, second, timeZoneName } = Object.fromEntries(
+      stampTime.formatToParts(date).map(({ type, value }) => [type, value]),
+    );
+    const stamp = `${year}-${month}-${day} ${hour}:${minute}:${second} ${timeZoneName.replace('GMT', 'UTC')}`;
     await document.fonts.load('500 14px "JetBrains Mono Variable"').catch(() => []);
     full.font = '500 ' + size + 'px "JetBrains Mono Variable",monospace';
     full.fillStyle = tokens.color['brand-primary'];

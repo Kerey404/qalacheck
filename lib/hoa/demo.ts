@@ -90,18 +90,20 @@ export async function catalog() {
   });
 }
 
-function seed(index: number): Case {
+function seed(court: Court): Case {
+  const { id: code, lng, lat } = court;
+  const { human_id, status, description } = issues[code];
   return {
-    ...issues[index],
-    code: places[index].short_code,
-    description:
-      index === 0
-        ? 'Разошлось резиновое тартановое покрытие под левыми качелями, виден край бетонного основания.'
-        : 'Ржавая горка и сломанный борт песочницы в общем дворе двух домов.',
+    human_id,
+    status,
+    description,
+    code,
+    lng,
+    lat,
     photos: [],
     created_at: '2026-07-01T05:00:00Z',
     events:
-      index === 0
+      code === 'ESIL-042'
         ? [
             {
               event_type: 'status_confirmed',
@@ -120,9 +122,9 @@ export async function mockBoard(id = courts[0].id, state?: Changes): Promise<Boa
   state ??= await changes();
   const local = plots(state).filter((z) => z.court === id);
   const acts = state.acts.filter((a) => local.some((z) => z.short_code === a.code));
-  if (id === courts[0].id)
+  if (issues[id].has_warranty_act)
     acts.push({
-      id: 'seed',
+      id: id === 'ESIL-042' ? 'seed' : 'seed-' + id,
       code: id,
       acceptance_date: '2026-06-10',
       warranty_months: 12,
@@ -131,7 +133,7 @@ export async function mockBoard(id = courts[0].id, state?: Changes): Promise<Boa
       clause: 'п. 4.2 договора',
       document: null,
     });
-  const tickets = [seed(courts.indexOf(court))];
+  const tickets = [seed(court)];
   for (const r of await rows()) {
     if (r.target) {
       const ticket = tickets.find((t) => t.human_id === r.target);

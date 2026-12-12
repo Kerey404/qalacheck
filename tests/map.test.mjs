@@ -61,6 +61,30 @@ test('polygon overlaps even when pin is outside', async () => {
   assert.equal(zones.length, 1);
   assert.equal(issues.length, 0);
 });
+test('central Esil viewport shows the new demo zones with matching issue cards', async () => {
+  const { zones, issues } = await viewport('71.4243,51.1156,71.4267,51.1173');
+  for (const [code, category, status, act] of [
+    ['ESIL-043', 'path', 'resolved', true],
+    ['ESIL-044', 'landscaping', 'in_progress', true],
+    ['ESIL-045', 'playground', 'submitted', false],
+  ]) {
+    assert.ok(zones.some((zone) => zone.short_code === code && zone.category === category));
+    assert.ok(
+      issues.some(
+        (issue) =>
+          issue.short_code === code &&
+          issue.category === category &&
+          issue.status === status &&
+          issue.has_warranty_act === act,
+      ),
+    );
+    const response = await fetch(origin + '/api/zones/' + code);
+    assert.equal(response.status, 200);
+    const card = await response.json();
+    assert.equal(Boolean(card.contract?.acceptance_date), act);
+    assert.equal(card.issues[0].status, status);
+  }
+});
 test('search by name, address and short code', async () => {
   for (const [query, code] of [
     ['арман', 'ESIL-042'],

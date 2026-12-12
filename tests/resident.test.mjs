@@ -24,8 +24,20 @@ test('15m spatial threshold', () => {
 test('Laplacian variance flags a flat frame', () => {
   assert.equal(laplacianVariance(new Uint8ClampedArray(256), 8, 8), 0);
 });
-async function photo() {
-  globalThis.document = { createElement: () => createCanvas(1, 1), fonts: { load: async () => [] } };
+async function photo(stamps = []) {
+  globalThis.document = {
+    createElement() {
+      const canvas = createCanvas(1, 1);
+      const context = canvas.getContext('2d');
+      const fillText = context.fillText.bind(context);
+      context.fillText = (text, ...args) => {
+        stamps.push(text);
+        fillText(text, ...args);
+      };
+      return canvas;
+    },
+    fonts: { load: async () => [] },
+  };
   globalThis.createImageBitmap = async (file) => {
     const image = await loadImage(Buffer.from(await file.arrayBuffer()));
     image.close = () => {};
@@ -34,8 +46,12 @@ async function photo() {
   const jpg = await sharp('public/demo-before.svg').resize(1900).jpeg().toBuffer();
   return processPhoto(new File([jpg], 'sample.jpg', { type: 'image/jpeg' }), zone);
 }
-test('JPEG to stamped WebP and thumbnail with bounds', async () => {
-  const image = await photo();
+test('JPEG to WebP with an Astana time stamp and bounded thumbnail', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-12T21:34:56Z') });
+  const stamps = [];
+  const image = await photo(stamps);
+  assert.equal(stamps[0], '2026-12-13 02:34:56 UTC+5');
+  assert.equal(image.captured_at, '2026-12-12T21:34:56.000Z');
   assert.ok(image.blur_score > 85);
   for (const [blob, size] of [
     [image.full, 1600],

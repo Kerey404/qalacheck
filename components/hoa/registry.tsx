@@ -53,6 +53,7 @@ export function Registry({ board, save, download, busy }: Tools) {
   const [date, setDate] = useState('');
   const [months, term] = useState(12);
   const [error, fail] = useState(false);
+  const [fileName, showFileName] = useState('');
   const active = activeAct(board.acts, code);
   const preview =
     date && months > 0 && months <= 1200 && Number.isInteger(months)
@@ -68,6 +69,7 @@ export function Registry({ board, save, download, busy }: Tools) {
     setDate('');
     term(12);
     fail(false);
+    showFileName('');
   }
   if (!code) return <div className="box empty">{t('needZone')}</div>;
   return (
@@ -115,7 +117,15 @@ export function Registry({ board, save, download, busy }: Tools) {
                       {info ? (
                         <div className="grid gap-xs">
                           <code>{info.end}</code>
-                          <span className={'badge ' + info.status}>{t('warranty_' + info.status)}</span>
+                          <span
+                            className={
+                              'badge w-fit ' +
+                              info.status +
+                              (info.status === 'active' ? ' ring-1 ring-inset ring-status-ok-text' : '')
+                            }
+                          >
+                            {t('warranty_' + info.status)}
+                          </span>
                         </div>
                       ) : (
                         t('unknown')
@@ -219,12 +229,30 @@ export function Registry({ board, save, download, busy }: Tools) {
           <span>{t('expires')}</span>
           <code>{preview?.end ?? '—'}</code>
         </div>
-        <label>
+        <label className="upload">
+          <FileUp size={18} aria-hidden="true" />
           {t('uploadAct')}
-          <input type="file" name="document" accept="application/pdf" onChange={() => fail(false)} />
+          <input
+            className="sr-only"
+            type="file"
+            name="document"
+            accept="application/pdf"
+            disabled={busy}
+            aria-invalid={error}
+            aria-describedby={error ? 'act-file-error' : undefined}
+            onChange={(e) => {
+              showFileName(e.target.files?.[0]?.name ?? '');
+              fail(false);
+            }}
+          />
         </label>
+        {fileName && (
+          <p role="status" className="text-caption text-ink-secondary">
+            {fileName}
+          </p>
+        )}
         {error && (
-          <p role="alert" className="text-status-err-text">
+          <p id="act-file-error" role="alert" className="text-status-err-text">
             {t('badPdf')}
           </p>
         )}

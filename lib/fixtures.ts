@@ -1,6 +1,6 @@
 import type { Bounds, Issue, Place, Zone } from './model';
 
-// Mirrors the two rectangular polygons and issue locations in 001_init_qalacheck.sql.
+// The first two yards mirror 001_init_qalacheck.sql. The additional Esil yards are demo-only.
 export const places: Place[] = [
   {
     short_code: 'ESIL-042',
@@ -16,6 +16,27 @@ export const places: Place[] = [
     lng: 71.4228,
     lat: 51.1742,
   },
+  {
+    short_code: 'ESIL-043',
+    courtyard: 'ЖК Самал',
+    address: 'ул. Туркестан, 12',
+    lng: 71.42467,
+    lat: 51.11657,
+  },
+  {
+    short_code: 'ESIL-044',
+    courtyard: 'ЖК Көктем',
+    address: 'ул. Туркестан, 16',
+    lng: 71.42630,
+    lat: 51.11662,
+  },
+  {
+    short_code: 'ESIL-045',
+    courtyard: 'ЖК Аққайың',
+    address: 'ул. Туркестан, 14/1',
+    lng: 71.42567,
+    lat: 51.11583,
+  },
 ];
 
 function zone(
@@ -23,6 +44,7 @@ function zone(
   name_ru: string,
   name_kk: string,
   [w, s, e, n]: Bounds,
+  category: Zone['category'] = 'playground',
 ): Zone {
   return {
     short_code,
@@ -30,7 +52,7 @@ function zone(
     address,
     name_ru,
     name_kk,
-    category: 'playground',
+    category,
     geom: {
       type: 'Polygon',
       coordinates: [
@@ -59,13 +81,63 @@ export const zones = [
     'Балалар сырғанағы мен құмсалғыш',
     [71.4225, 51.174, 71.4231, 51.1744],
   ),
+  zone(
+    places[2],
+    'Дорожка к детской площадке',
+    'Балалар алаңына апаратын жол',
+    [71.42449, 51.11645, 71.42485, 51.11669],
+    'path',
+  ),
+  zone(
+    places[3],
+    'Цветники у входа во двор',
+    'Аулаға кіреберістегі гүлзарлар',
+    [71.42612, 51.1165, 71.42648, 51.11674],
+    'landscaping',
+  ),
+  zone(
+    places[4],
+    'Игровая зона с каруселью',
+    'Каруселі бар ойын аймағы',
+    [71.4255, 51.11572, 71.42584, 51.11594],
+  ),
 ];
-export const issues: Issue[] = places.map(({ short_code, lng, lat }, i) => ({
-  short_code,
-  lng,
-  lat,
-  human_id: i + 1,
-  category: 'playground',
-  status: i === 0 ? 'confirmed' : 'submitted',
-  has_warranty_act: i === 0,
-}));
+
+type SeedIssue = Pick<Issue, 'human_id' | 'status' | 'has_warranty_act'> & {
+  description: string;
+};
+
+export const issues: Record<string, SeedIssue> = {
+  'ESIL-042': {
+    human_id: 1,
+    status: 'confirmed',
+    has_warranty_act: true,
+    description:
+      'Разошлось резиновое тартановое покрытие под левыми качелями, виден край бетонного основания.',
+  },
+  'SARY-076': {
+    human_id: 2,
+    status: 'submitted',
+    has_warranty_act: false,
+    description: 'Ржавая горка и сломанный борт песочницы в общем дворе двух домов.',
+  },
+  // Keep new seed numbers separate from reports already saved in local demos.
+  'ESIL-043': {
+    human_id: 900001,
+    status: 'resolved',
+    has_warranty_act: true,
+    description: 'Просевшие плитки на дорожке заменены, перепад высоты устранён.',
+  },
+  'ESIL-044': {
+    human_id: 900002,
+    status: 'in_progress',
+    has_warranty_act: true,
+    description: 'Подрядчик восстанавливает сломанное ограждение цветника.',
+  },
+  'ESIL-045': {
+    human_id: 900003,
+    status: 'submitted',
+    has_warranty_act: false,
+    description: 'У карусели шатается поручень.',
+  },
+};
